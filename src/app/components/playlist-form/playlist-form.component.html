@@ -1,0 +1,176 @@
+<div class="playlist-form-container">
+  <h2>{{ modoEdicion ? 'Editar Lista de Reproducción' : 'Crear Nueva Lista de Reproducción' }}</h2>
+  
+  <form [formGroup]="formulario" (ngSubmit)="enviar()">
+    <!-- Información básica de la lista -->
+    <div class="form-section">
+      <h3>Información de la Lista</h3>
+      
+      <div class="form-group">
+        <label for="nombre">Nombre de la Lista *</label>
+        <input 
+          id="nombre" 
+          type="text" 
+          formControlName="nombre" 
+          class="form-control"
+          placeholder="Mi Playlist Favorita"
+        />
+        <small class="error" *ngIf="formulario.get('nombre')?.invalid && formulario.get('nombre')?.touched">
+          <span *ngIf="formulario.get('nombre')?.errors?.['required']">El nombre es requerido</span>
+          <span *ngIf="formulario.get('nombre')?.errors?.['minlength']">El nombre debe tener al menos 2 caracteres</span>
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Descripción *</label>
+        <textarea 
+          id="description" 
+          formControlName="description" 
+          class="form-control"
+          rows="3"
+          placeholder="Describe tu lista de reproducción..."
+        ></textarea>
+        <small class="error" *ngIf="formulario.get('description')?.invalid && formulario.get('description')?.touched">
+          La descripción es requerida
+        </small>
+      </div>
+    </div>
+
+    <!-- Canciones -->
+    <div class="form-section">
+      <div class="section-header">
+        <h3>Canciones</h3>
+        <button 
+          type="button" 
+          class="btn btn-secondary btn-sm" 
+          (click)="agregarCancion()"
+        >
+          + Agregar Canción
+        </button>
+      </div>
+
+      <div formArrayName="canciones" class="canciones-container">
+        <div 
+          *ngFor="let cancion of cancionesArray.controls; let i = index" 
+          [formGroupName]="i"
+          class="cancion-item"
+        >
+          <div class="cancion-header">
+            <h4>Canción {{ i + 1 }}</h4>
+            <button 
+              type="button" 
+              class="btn btn-danger btn-sm" 
+              (click)="eliminarCancion(i)"
+              *ngIf="cancionesArray.length > 1"
+            >
+              ✕ Eliminar
+            </button>
+          </div>
+
+          <div class="cancion-fields">
+            <div class="form-group">
+              <label [for]="'titulo-' + i">Título *</label>
+              <input 
+                [id]="'titulo-' + i"
+                type="text" 
+                formControlName="titulo" 
+                class="form-control"
+                placeholder="Nombre de la canción"
+              />
+              <small class="error" *ngIf="cancion.get('titulo')?.invalid && cancion.get('titulo')?.touched">
+                El título es requerido
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'artista-' + i">Artista *</label>
+              <input 
+                [id]="'artista-' + i"
+                type="text" 
+                formControlName="artista" 
+                class="form-control"
+                placeholder="Nombre del artista"
+              />
+              <small class="error" *ngIf="cancion.get('artista')?.invalid && cancion.get('artista')?.touched">
+                El artista es requerido
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'album-' + i">Álbum</label>
+              <input 
+                [id]="'album-' + i"
+                type="text" 
+                formControlName="album" 
+                class="form-control"
+                placeholder="Nombre del álbum"
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label [for]="'anno-' + i">Año</label>
+                <input 
+                  [id]="'anno-' + i"
+                  type="number" 
+                  formControlName="anno" 
+                  class="form-control"
+                  placeholder="2024"
+                  min="1900"
+                  max="2100"
+                />
+              </div>
+
+              <div class="form-group">
+                <label [for]="'genero-' + i">Género</label>
+                <input 
+                  [id]="'genero-' + i"
+                  type="text" 
+                  formControlName="genero" 
+                  class="form-control"
+                  placeholder="Rock, Pop, etc."
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        class="btn btn-primary" 
+        [disabled]="formulario.invalid || cargando"
+      >
+        <span *ngIf="!cargando">{{ modoEdicion ? 'Actualizar' : 'Crear' }} Lista</span>
+        <span *ngIf="cargando">Guardando...</span>
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="limpiar()"
+        [disabled]="cargando"
+      >
+        Limpiar
+      </button>
+    </div>
+  </form>
+
+  <!-- Mensajes de resultado -->
+  <div class="resultado-container" *ngIf="respuesta || error || exito">
+    <div class="alert alert-success" *ngIf="exito && respuesta">
+      <h4>¡Éxito!</h4>
+      <p>La lista se ha {{ modoEdicion ? 'actualizado' : 'creado' }} correctamente.</p>
+      <pre>{{ respuesta | json }}</pre>
+    </div>
+
+    <div class="alert alert-error" *ngIf="error">
+      <h4>Error</h4>
+      <p>{{ error }}</p>
+      <pre *ngIf="respuesta">{{ respuesta | json }}</pre>
+    </div>
+  </div>
+</div>
+

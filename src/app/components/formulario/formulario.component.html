@@ -1,0 +1,110 @@
+<div class="formulario-container">
+  <h2>Formulario de Peticiones HTTP</h2>
+  
+  <form [formGroup]="formulario" (ngSubmit)="enviarPeticion()">
+    <div class="form-group">
+      <label for="metodo">Método HTTP:</label>
+      <select id="metodo" formControlName="metodo" class="form-control">
+        <option value="GET">GET</option>
+        <option value="POST">POST</option>
+        <option value="PUT">PUT</option>
+        <option value="DELETE">DELETE</option>
+      </select>
+      <small class="error" *ngIf="formulario.get('metodo')?.invalid && formulario.get('metodo')?.touched">
+        Seleccione un método HTTP
+      </small>
+    </div>
+
+    <div class="form-group">
+      <label for="endpoint">Endpoint (ruta):</label>
+      <input 
+        id="endpoint" 
+        type="text" 
+        formControlName="endpoint" 
+        class="form-control"
+        placeholder="/usuarios o /productos/1"
+      />
+      <small class="error" *ngIf="formulario.get('endpoint')?.invalid && formulario.get('endpoint')?.touched">
+        <span *ngIf="formulario.get('endpoint')?.errors?.['required']">El endpoint es requerido</span>
+        <span *ngIf="formulario.get('endpoint')?.errors?.['pattern']">El endpoint debe comenzar con /</span>
+      </small>
+    </div>
+
+    <div class="form-group" *ngIf="metodoHttp === 'GET'">
+      <label for="parametros">Parámetros de consulta (opcional):</label>
+      <input 
+        id="parametros" 
+        type="text" 
+        formControlName="parametros" 
+        class="form-control"
+        placeholder="nombre=valor&otro=valor2"
+      />
+      <small class="hint">Formato: clave=valor&clave2=valor2</small>
+    </div>
+
+    <div class="form-group" *ngIf="metodoHttp === 'POST' || metodoHttp === 'PUT'">
+      <label>Body (JSON):</label>
+      <div class="body-fields" formArrayName="camposBody">
+        <div class="body-field" *ngFor="let campo of camposBodyArray.controls; let i = index" [formGroupName]="i">
+          <input 
+            type="text" 
+            formControlName="key"
+            placeholder="Clave"
+            class="form-control body-key"
+          />
+          <input 
+            type="text" 
+            formControlName="value"
+            placeholder="Valor"
+            class="form-control body-value"
+          />
+          <button 
+            type="button" 
+            class="btn btn-danger btn-sm" 
+            (click)="eliminarCampoBody(i)"
+            *ngIf="camposBodyArray.length > 1"
+          >
+            ✕
+          </button>
+        </div>
+        <button 
+          type="button" 
+          class="btn btn-secondary btn-sm" 
+          (click)="agregarCampoBody()"
+        >
+          + Agregar Campo
+        </button>
+      </div>
+      <small class="hint">Los valores se intentarán parsear como JSON si es posible</small>
+    </div>
+
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        class="btn btn-primary" 
+        [disabled]="formulario.invalid || cargando"
+      >
+        <span *ngIf="!cargando">Enviar Petición</span>
+        <span *ngIf="cargando">Enviando...</span>
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="limpiar()"
+      >
+        Limpiar
+      </button>
+    </div>
+  </form>
+
+  <div class="resultado-container" *ngIf="respuesta || error">
+    <h3>Respuesta:</h3>
+    <div class="resultado" [class.error]="error">
+      <pre *ngIf="respuesta">{{ respuesta | json }}</pre>
+      <div class="error-message" *ngIf="error">
+        <strong>Error:</strong> {{ error }}
+      </div>
+    </div>
+  </div>
+</div>
+

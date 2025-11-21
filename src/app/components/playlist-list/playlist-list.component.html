@@ -1,0 +1,77 @@
+<div class="playlist-list-container">
+  <div class="header">
+    <h2>Listas de Reproducción</h2>
+    <div class="header-actions">
+      <a routerLink="/playlists/nueva" class="btn btn-primary">
+        ➕ Nueva Lista
+      </a>
+      <button class="btn btn-secondary" (click)="cargarPlaylists()" [disabled]="cargando">
+        🔄 Actualizar
+      </button>
+    </div>
+  </div>
+
+  <!-- Estado de carga -->
+  <div class="loading" *ngIf="cargando">
+    <p>Cargando listas...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="error && !cargando">
+    <strong>Error:</strong> {{ error }}
+  </div>
+
+  <!-- Lista vacía -->
+  <div class="empty-state" *ngIf="!cargando && !error && playlists.length === 0">
+    <p>No hay listas de reproducción disponibles.</p>
+    <p>Crea una nueva lista usando el formulario.</p>
+  </div>
+
+  <!-- Lista de playlists -->
+  <div class="playlists-grid" *ngIf="!cargando && playlists.length > 0">
+    <div class="playlist-card" *ngFor="let playlist of playlists">
+      <div class="playlist-header">
+        <h3>{{ playlist.nombre }}</h3>
+        <div class="playlist-actions">
+          <a 
+            [routerLink]="['/playlists/editar', playlist.nombre]"
+            class="btn btn-sm btn-secondary"
+            title="Editar"
+          >
+            ✏️ Editar
+          </a>
+          <button 
+            class="btn btn-sm btn-danger" 
+            (click)="eliminarPlaylist(playlist.nombre)"
+            title="Eliminar"
+          >
+            🗑️ Eliminar
+          </button>
+        </div>
+      </div>
+
+      <div class="playlist-body">
+        <p class="description">{{ playlist.description }}</p>
+        
+        <div class="canciones-info">
+          <strong>Canciones:</strong> {{ playlist.canciones?.length || 0 }}
+        </div>
+
+        <div class="canciones-list" *ngIf="playlist.canciones && playlist.canciones.length > 0">
+          <div class="cancion-item" *ngFor="let cancion of playlist.canciones">
+            <div class="cancion-info">
+              <span class="cancion-titulo">{{ cancion.titulo }}</span>
+              <span class="cancion-artista">por {{ cancion.artista }}</span>
+            </div>
+            <div class="cancion-details" *ngIf="cancion.album || cancion.genero">
+              <span *ngIf="cancion.album">Álbum: {{ cancion.album }}</span>
+              <span *ngIf="cancion.genero"> | Género: {{ cancion.genero }}</span>
+              <span *ngIf="cancion.anno"> | Año: {{ cancion.anno }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
